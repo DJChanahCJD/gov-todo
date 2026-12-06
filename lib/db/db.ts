@@ -21,6 +21,26 @@ export function describeDbError(err: unknown): string {
   return "本地存储操作失败";
 }
 
+/**
+ * 申请持久化存储，避免浏览器在磁盘紧张时自动清理 IndexedDB。
+ * 是否授予由浏览器决定；不支持或失败时静默降级，不影响正常使用。
+ */
+export async function requestPersistentStorage(): Promise<boolean> {
+  if (typeof navigator === "undefined" || !navigator.storage?.persist) {
+    return false;
+  }
+  try {
+    const granted = await navigator.storage.persist();
+    if (!granted) {
+      console.warn("未获得持久化存储授权，浏览器可能在空间紧张时清理本地数据");
+    }
+    return granted;
+  } catch (e) {
+    console.warn("申请持久化存储失败", e);
+    return false;
+  }
+}
+
 /** 打开/初始化 IndexedDB（单例） */
 function open(): Promise<IDBDatabase> {
   if (dbPromise) return dbPromise;

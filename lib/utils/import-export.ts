@@ -6,10 +6,14 @@ import { format, isValid, parseISO } from "date-fns";
 /** 当前支持的导出数据版本 */
 const EXPORT_VERSION = 1;
 
-/** 导出数据为 JSON 文件下载 */
+/**
+ * 导出数据为 JSON 文件下载。
+ * @param prefix 文件名前缀：backup=手动导出，auto=自动备份，便于在下载目录区分
+ */
 export function exportData(
   tasks: Task[],
-  templates: RecurringTemplate[]
+  templates: RecurringTemplate[],
+  prefix: "backup" | "auto" = "backup"
 ): void {
   const data: ExportData = {
     version: EXPORT_VERSION,
@@ -24,7 +28,10 @@ export function exportData(
 
   const a = document.createElement("a");
   a.href = url;
-  a.download = `gov-todo-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `gov-todo-${prefix}-${format(
+    new Date(),
+    "yyyy-MM-dd_HH-mm-ss"
+  )}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
